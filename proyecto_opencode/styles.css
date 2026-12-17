@@ -128,3 +128,210 @@ section {
     padding-left: 1rem;
   }
 }
+
+/* ========================================
+   Dashboard de Administración
+   ======================================== */
+
+.admin-dashboard {
+  min-height: calc(100vh - 4.5rem - 4rem);
+}
+
+.admin-dashboard__header {
+  border-bottom: 1px solid var(--bs-border-color);
+  padding-bottom: 1rem;
+}
+
+.admin-login {
+  max-width: 24rem;
+  margin: 2rem auto;
+}
+
+.admin-login .card {
+  border-radius: 1rem;
+}
+
+.admin-login .form-control-lg {
+  padding: 0.75rem 1rem;
+  font-size: 1.1rem;
+}
+
+.admin-login .input-group-text {
+  background-color: var(--bs-body-bg);
+  border-right: none;
+}
+
+.admin-login .form-control {
+  border-left: none;
+}
+
+.admin-login .form-control:focus {
+  box-shadow: none;
+  border-color: var(--bs-primary);
+}
+
+.admin-login .input-group-text {
+  border-color: var(--bs-primary);
+}
+
+/* Tabla responsive */
+.admin-table-container {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#contacts-tbody tr {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#contacts-tbody tr:hover {
+  background-color: rgba(var(--bs-primary-rgb), 0.04);
+}
+
+#contacts-tbody tr:focus-within {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+/* Badges de estado */
+.badge-estado {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  border-radius: 0.5rem;
+}
+
+.badge-estado-nuevo {
+  background-color: var(--bs-info);
+  color: var(--bs-info-text);
+}
+
+.badge-estado-leido {
+  background-color: var(--bs-success);
+  color: var(--bs-success-text);
+}
+
+.badge-estado-archivado {
+  background-color: var(--bs-secondary);
+  color: var(--bs-secondary-text);
+}
+
+/* Detalle en modal */
+.contact-detail {
+  line-height: 1.6;
+}
+
+.contact-detail__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.contact-detail__row:last-child {
+  border-bottom: none;
+}
+
+.contact-detail__label {
+  font-weight: 600;
+  color: var(--bs-body-color);
+  min-width: 8rem;
+}
+
+.contact-detail__value {
+  color: var(--bs-body-color);
+  word-break: break-word;
+}
+
+.contact-detail__mensaje {
+  white-space: pre-wrap;
+  background-color: var(--bs-body-tertiary);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Estados de carga, vacío y error */
+.admin-loading,
+.admin-empty {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.admin-error {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive para tabla en móvil */
+@media (max-width: 576px) {
+  .admin-table-container table thead {
+    display: none;
+  }
+
+  .admin-table-container table,
+  .admin-table-container tbody,
+  .admin-table-container tr,
+  .admin-table-container td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table-container tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+
+  .admin-table-container td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .admin-table-container td:last-child {
+    border-bottom: none;
+  }
+
+  .admin-table-container td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+    margin-right: 1rem;
+  }
+
+  .admin-table-container td:last-child::before {
+    content: '';
+  }
+}
+
+/* Botón de acción en tabla */
+.btn-ver-detalle {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* Modal responsive */
+@media (max-width: 576px) {
+  .contact-detail__row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem 0;
+  }
+
+  .contact-detail__label {
+    min-width: auto;
+  }
+}

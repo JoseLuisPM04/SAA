@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1",
+    "nombre": "María González",
+    "email": "maria.gonzalez@email.com",
+    "asunto": "Información sobre matrícula 2026-2027",
+    "mensaje": "Buenos días, me gustaría recibir información sobre el proceso de matrícula para el próximo curso escolar 2026-2027 para mi hijo que entrará en 1º de Primaria. ¿Cuáles son las fechas límite y la documentación necesaria?",
+    "fecha": "2026-11-15T09:30:00.000Z",
+    "estado": "nuevo"
+  },
+  {
+    "id": "2",
+    "nombre": "Carlos Ruiz",
+    "email": "carlos.ruiz.padre@email.com",
+    "asunto": "Reunión tutoría trimestral",
+    "mensaje": "Hola, soy el padre de Lucía Ruiz (3º de Primaria B). Quería solicitar una reunión de tutoría para este trimestre para hablar sobre su progreso académico y su adaptación al nuevo curso. ¿Qué disponibilidad tienen la próxima semana?",
+    "fecha": "2026-11-20T14:45:00.000Z",
+    "estado": "leido"
+  },
+  {
+    "id": "3",
+    "nombre": "Ana Martínez",
+    "email": "ana.martinez.alumna@email.com",
+    "asunto": "Propuesta actividad extraescolar robótica",
+    "mensaje": "Hola, soy alumna de 4º de ESO y quería proponer la creación de un club de robótica como actividad extraescolar. He visto que otros colegios lo tienen y creo que sería muy interesante para los estudiantes de tecnología. ¿A quién debo dirigir la propuesta formalmente?",
+    "fecha": "2026-11-22T16:20:00.000Z",
+    "estado": "nuevo"
+  },
+  {
+    "id": "4",
+    "nombre": "Javier López",
+    "email": "javier.lopez@empresa.com",
+    "asunto": "Colaboración empresa-colegio prácticas FP",
+    "mensaje": "Estimados, escribo desde TechSolutions S.L. Nos gustaría establecer un convenio de colaboración para que alumnos de Formación Profesional de Informática puedan realizar sus prácticas en nuestra empresa. ¿Cuál es el procedimiento y la persona de contacto?",
+    "fecha": "2026-11-25T11:10:00.000Z",
+    "estado": "archivado"
+  },
+  {
+    "id": "5",
+    "nombre": "Laura Fernández",
+    "email": "laura.fernandez.madre@email.com",
+    "asunto": "Consulta sobre menú comedor alergias",
+    "mensaje": "Buenas tardes, mi hija tiene alergia al gluten y a la lactosa. Quería saber cómo gestiona el comedor escolar las dietas especiales y si hay un protocolo específico para evitar contaminación cruzada. Necesito esta información antes de confirmar el servicio de comedor.",
+    "fecha": "2026-11-28T10:00:00.000Z",
+    "estado": "leido"
+  }
+]
