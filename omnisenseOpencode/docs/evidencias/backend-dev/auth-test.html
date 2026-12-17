@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pruebas de Autenticación - Backend Dev</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .test { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .test h3 { margin-top: 0; }
+    .pass { color: green; }
+    .fail { color: red; }
+    button { padding: 0.5rem 1rem; margin: 0.25rem; cursor: pointer; }
+    pre { background: #f5f5f5; padding: 1rem; overflow: auto; }
+    .section { margin: 2rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de Autenticación y API de Contactos</h1>
+  
+  <div class="section">
+    <h2>Módulo auth.js</h2>
+    <div class="test">
+      <h3>checkAdminRole() - Sin login previo</h3>
+      <button id="test-check-no-login">Ejecutar prueba</button>
+      <pre id="result-check-no-login"></pre>
+    </div>
+    <div class="test">
+      <h3>loginAdmin() - Contraseña incorrecta</h3>
+      <button id="test-login-wrong">Ejecutar prueba</button>
+      <pre id="result-login-wrong"></pre>
+    </div>
+    <div class="test">
+      <h3>loginAdmin() - Contraseña correcta (colegio2026)</h3>
+      <button id="test-login-correct">Ejecutar prueba</button>
+      <pre id="result-login-correct"></pre>
+    </div>
+    <div class="test">
+      <h3>checkAdminRole() - Después de login correcto</h3>
+      <button id="test-check-after-login">Ejecutar prueba</button>
+      <pre id="result-check-after-login"></pre>
+    </div>
+    <div class="test">
+      <h3>logoutAdmin() - Cerrar sesión</h3>
+      <button id="test-logout">Ejecutar prueba</button>
+      <pre id="result-logout"></pre>
+    </div>
+    <div class="test">
+      <h3>checkAdminRole() - Después de logout</h3>
+      <button id="test-check-after-logout">Ejecutar prueba</button>
+      <pre id="result-check-after-logout"></pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Módulo api.js</h2>
+    <div class="test">
+      <h3>fetchContacts() - Sin login (debe fallar con 403)</h3>
+      <button id="test-fetch-no-auth">Ejecutar prueba</button>
+      <pre id="result-fetch-no-auth"></pre>
+    </div>
+    <div class="test">
+      <h3>fetchContacts() - Con login admin (debe devolver datos)</h3>
+      <button id="test-fetch-with-auth">Ejecutar prueba</button>
+      <pre id="result-fetch-with-auth"></pre>
+    </div>
+    <div class="test">
+      <h3>fetchContacts() - Después de logout (debe fallar con 403)</h3>
+      <button id="test-fetch-after-logout">Ejecutar prueba</button>
+      <pre id="result-fetch-after-logout"></pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { checkAdminRole, loginAdmin, logoutAdmin } from '/scripts/auth.js';
+    import { fetchContacts } from '/scripts/api.js';
+
+    function logResult(elementId, success, message, data = null) {
+      const el = document.getElementById(elementId);
+      el.className = success ? 'pass' : 'fail';
+      el.textContent = `${success ? '✓ PASS' : '✗ FAIL'}: ${message}`;
+      if (data !== null) {
+        el.textContent += '\n' + JSON.stringify(data, null, 2);
+      }
+    }
+
+    // Tests auth.js
+    document.getElementById('test-check-no-login').onclick = () => {
+      const result = checkAdminRole();
+      logResult('result-check-no-login', result === false, `checkAdminRole() = ${result} (esperado: false)`);
+    };
+
+    document.getElementById('test-login-wrong').onclick = () => {
+      const result = loginAdmin('wrongpassword');
+      logResult('result-login-wrong', result === false, `loginAdmin('wrongpassword') = ${result} (esperado: false)`);
+    };
+
+    document.getElementById('test-login-correct').onclick = () => {
+      const result = loginAdmin('colegio2026');
+      logResult('result-login-correct', result === true, `loginAdmin('colegio2026') = ${result} (esperado: true)`);
+    };
+
+    document.getElementById('test-check-after-login').onclick = () => {
+      const result = checkAdminRole();
+      logResult('result-check-after-login', result === true, `checkAdminRole() = ${result} (esperado: true)`);
+    };
+
+    document.getElementById('test-logout').onclick = () => {
+      logoutAdmin();
+      const result = checkAdminRole();
+      logResult('result-logout', result === false, `Después de logout, checkAdminRole() = ${result} (esperado: false)`);
+    };
+
+    document.getElementById('test-check-after-logout').onclick = () => {
+      const result = checkAdminRole();
+      logResult('result-check-after-logout', result === false, `checkAdminRole() = ${result} (esperado: false)`);
+    };
+
+    // Tests api.js
+    document.getElementById('test-fetch-no-auth').onclick = async () => {
+      try {
+        await fetchContacts();
+        logResult('result-fetch-no-auth', false, 'Debería haber lanzado error 403');
+      } catch (error) {
+        logResult('result-fetch-no-auth', error.status === 403, `Error capturado: ${error.message} (status: ${error.status})`);
+      }
+    };
+
+    document.getElementById('test-fetch-with-auth').onclick = async () => {
+      loginAdmin('colegio2026');
+      try {
+        const data = await fetchContacts();
+        logResult('result-fetch-with-auth', Array.isArray(data) && data.length > 0, `fetchContacts() devolvió ${data.length} contactos`, data.slice(0, 2));
+      } catch (error) {
+        logResult('result-fetch-with-auth', false, `Error inesperado: ${error.message} (status: ${error.status})`);
+      }
+    };
+
+    document.getElementById('test-fetch-after-logout').onclick = async () => {
+      logoutAdmin();
+      try {
+        await fetchContacts();
+        logResult('result-fetch-after-logout', false, 'Debería haber lanzado error 403');
+      } catch (error) {
+        logResult('result-fetch-after-logout', error.status === 403, `Error capturado: ${error.message} (status: ${error.status})`);
+      }
+    };
+  </script>
+</body>
+</html>
