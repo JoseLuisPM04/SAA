@@ -275,3 +275,270 @@ export function friendlyContactError(error) {
   }
   return message;
 }
+
+// =====================================================================
+// OMNISENSE · Gestión de formularios de contacto (tabla contacts)
+// Dashboard de administración para ver y gestionar mensajes
+// =====================================================================
+
+// Mapea errores de Supabase a códigos de estado HTTP amigables.
+function mapSupabaseError(error) {
+  const mapped = new Error(error.message || 'Error en la base de datos');
+
+  if (error.code === 'PGRST116' || error.message?.includes('no rows')) {
+    mapped.status = 404;
+  } else if (error.code === '42501' || error.message?.includes('policy') || error.message?.includes('RLS') || error.message?.includes('permission denied')) {
+    mapped.status = 403;
+  } else if (error.code === '23505') {
+    mapped.status = 409; // conflict
+  } else if (error.code?.startsWith('23') || error.code?.startsWith('22')) {
+    mapped.status = 400; // data error
+  } else if (error.message?.includes('JWT') || error.message?.includes('auth')) {
+    mapped.status = 401;
+  } else {
+    mapped.status = 500;
+  }
+
+  // Error de red (fetch failed)
+  if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    mapped.status = 0;
+  }
+
+  return mapped;
+}
+
+// Valida formato de correo electrónico básico.
+function isValidEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+/**
+ * Obtiene la lista de contactos desde Supabase.
+ * Requiere rol de administrador (verificado por RLS en BD).
+ * 
+ * @returns {Promise<Array<Object>>} Array de contactos ordenados por fecha descendente.
+ * @throws {Error} Error con propiedad `status` indicando el código HTTP.
+ */
+export async function fetchContacts() {
+  if (!supabase) {
+    const error = new Error('Supabase no está configurado');
+    error.status = 500;
+    throw error;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('contacts')
+      .select('*')
+      .order('date', { ascending: false });
+
+    if (error) {
+      const mappedError = mapSupabaseError(error);
+      throw mappedError;
+    }
+
+    return data || [];
+  } catch (error) {
+    if (error.status) throw error;
+    const networkError = new Error('Error de conexión');
+    networkError.status = 0;
+    throw networkError;
+  }
+}
+
+/**
+ * Actualiza el estado de un contacto en Supabase.
+ * Requiere rol de administrador (verificado por RLS en BD).
+ * 
+ * @param {string} contactId - ID del contacto (UUID)
+ * @param {string} newStatus - Nuevo estado ('nuevo', 'leido', 'archivado')
+ * @returns {Promise<Object>} Contacto actualizado.
+ * @throws {Error} Error con status 403 si no es admin, 404 si no se encuentra, 400 si estado inválido.
+ */
+export async function updateContactStatus(contactId, newStatus) {
+  if (!supabase) {
+    const error = new Error('Supabase no está configurado');
+    error.status = 500;
+    throw error;
+  }
+
+  const validStatuses = ['nuevo', 'leido', 'archivado'];
+  if (!validStatuses.includes(newStatus)) {
+    const error = new Error('Estado inválido');
+    error.status = 400;
+    throw error;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('contacts')
+      .update({ status: newStatus })
+      .eq('id', contactId)
+      .select()
+      .single();
+
+    if (error) {
+      const mappedError = mapSupabaseError(error);
+      throw mappedError;
+    }
+
+    return data;
+  } catch (error) {
+    if (error.status) throw error;
+    const networkError = new Error('Error de conexión');
+    networkError.status = 0;
+    throw networkError;
+  }
+}
+
+/**
+ * Crea un nuevo contacto (formulario público).
+ * No requiere autenticación (RLS permite insert anónimo).
+ * 
+ * @param {Object} contactData - Datos del contacto
+ * @param {string} contactData.name - Nombre del remitente
+ * @param {string} contactData.email - Correo electrónico
+ * @param {string} contactData.company - Empresa (opcional)
+ * @param {string} contactData.subject - Asunto
+ * @param {string} contactData.message - Mensaje
+ * @returns {Promise<Object>} Contacto creado con ID y fecha.
+ * @throws {Error} Error con status 400 si faltan campos obligatorios o formato inválido.
+ */
+export async function createContact(contactData) {
+  if (!supabase) {
+    const error = new Error('Supabase no está configurado');
+    error.status = 500;
+    throw error;
+  }
+
+  // Validar campos obligatorios
+  if (!contactData || typeof contactData !== 'object') {
+    const error = new Error('Datos de contacto requeridos');
+    error.status = 400;
+    throw error;
+  }
+
+  const { name, email, company, subject, message } = contactData;
+
+  if (!name || typeof name !== 'string' || name.trim().length === 0) {
+    const error = new Error('El nombre es obligatorio');
+    error.status = 400;
+    throw error;
+  }
+
+  if (!email || typeof email !== 'string' || !isValidEmail(email)) {
+    const error = new Error('Correo electrónico inválido');
+    error.status = 400;
+    throw error;
+  }
+
+  if (!subject || typeof subject !== 'string' || subject.trim().length === 0) {
+    const error = new Error('El asunto es obligatorio');
+    error.status = 400;
+    throw error;
+  }
+
+  if (!message || typeof message !== 'string' || message.trim().length === 0) {
+    const error = new Error('El mensaje es obligatorio');
+    error.status = 400;
+    throw error;
+  }
+
+  // Validar longitudes máximas
+  if (name.length > 100) {
+    const error = new Error('El nombre no puede exceder 100 caracteres');
+    error.status = 400;
+    throw error;
+  }
+
+  if (email.length > 254) {
+    const error = new Error('El correo electrónico no puede exceder 254 caracteres');
+    error.status = 400;
+    throw error;
+  }
+
+  if (subject.length > 200) {
+    const error = new Error('El asunto no puede exceder 200 caracteres');
+    error.status = 400;
+    throw error;
+  }
+
+  if (message.length > 5000) {
+    const error = new Error('El mensaje no puede exceder 5000 caracteres');
+    error.status = 400;
+    throw error;
+  }
+
+  try {
+    const newContact = {
+      name: name.trim(),
+      email: email.trim(),
+      company: company?.trim() || null,
+      subject: subject.trim(),
+      message: message.trim(),
+      date: new Date().toISOString(),
+      status: 'nuevo'
+      // id se genera automático en BD (uuid)
+    };
+
+    const { data, error } = await supabase
+      .from('contacts')
+      .insert(newContact)
+      .select()
+      .single();
+
+    if (error) {
+      const mappedError = mapSupabaseError(error);
+      throw mappedError;
+    }
+
+    return data;
+  } catch (error) {
+    if (error.status) throw error;
+    const saveError = new Error('Error al guardar el contacto');
+    saveError.status = 500;
+    throw saveError;
+  }
+}
+
+/**
+ * Traduce errores de la API de contactos (admin) a mensajes amigables.
+ */
+export function friendlyContactAdminError(error) {
+  const message = error?.message || 'No se pudo completar la operación.';
+  const lower = message.toLowerCase();
+  const status = error?.status;
+
+  if (status === 403) {
+    return 'No tienes permisos para realizar esta acción. Se requiere rol de administrador.';
+  }
+  if (status === 404) {
+    return 'No se encontró el contacto solicitado.';
+  }
+  if (status === 400) {
+    return message;
+  }
+  if (status === 409) {
+    return 'Ya existe un registro con esos datos.';
+  }
+  if (status === 0) {
+    return 'Error de conexión. Verifica tu conexión a internet e inténtalo de nuevo.';
+  }
+  if (
+    error?.code === '42P01' ||
+    error?.code === 'PGRST205' ||
+    lower.includes('does not exist') ||
+    lower.includes('could not find the table') ||
+    lower.includes('schema cache')
+  ) {
+    return 'La tabla de contactos no existe en Supabase. Ejecuta el SQL de docs/supabase.sql.';
+  }
+  if (error?.code === '42501' || lower.includes('row-level security') || lower.includes('permission denied')) {
+    return 'Supabase ha bloqueado la operación por RLS. Revisa las políticas de docs/supabase.sql.';
+  }
+  if (lower.includes('jwt') || lower.includes('invalid api key')) {
+    return 'La sesión o la clave de Supabase no es válida. Vuelve a iniciar sesión.';
+  }
+  return message;
+}

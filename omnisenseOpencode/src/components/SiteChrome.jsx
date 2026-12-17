@@ -28,7 +28,7 @@ export function Brand() {
 }
 
 export function SiteHeader() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const onHome = pathname === "/";
 
@@ -62,9 +62,16 @@ export function SiteHeader() {
         </nav>
         <div className="site-nav__actions">
           {user ? (
-            <Link className="nav-cta" to="/app">
-              Abrir sala de control
-            </Link>
+            <>
+              <Link className="nav-cta" to="/app">
+                Abrir sala de control
+              </Link>
+              {isAdmin && (
+                <Link className="nav-link" to="/admin">
+                  Panel de administración
+                </Link>
+              )}
+            </>
           ) : (
             <>
               <Link className="nav-link" to="/login">

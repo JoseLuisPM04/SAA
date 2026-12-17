@@ -54,6 +54,40 @@ function seedUsers() {
 
 // --- Helpers de Supabase -----------------------------------------------------
 
+// Cache de roles en memoria para evitar consultas repetidas
+const roleCache = new Map();
+
+async function fetchUserRole(userId) {
+  if (!supabase) return 'user';
+  if (roleCache.has(userId)) return roleCache.get(userId);
+
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      console.warn('[Auth] No se pudo obtener role, usando default "user"', error);
+      roleCache.set(userId, 'user');
+      return 'user';
+    }
+
+    roleCache.set(userId, data.role);
+    return data.role;
+  } catch (e) {
+    console.warn('[Auth] Error fetching role, usando default "user"', e);
+    roleCache.set(userId, 'user');
+    return 'user';
+  }
+}
+
+function clearRoleCache(userId) {
+  if (userId) roleCache.delete(userId);
+  else roleCache.clear();
+}
+
 function mapUser(authUser) {
   if (!authUser) return null;
   return {
@@ -63,6 +97,7 @@ function mapUser(authUser) {
       authUser.email?.split("@")[0] ||
       "Operador",
     email: authUser.email,
+    // role se cargará async y se añadirá al objeto user
   };
 }
 
@@ -95,18 +130,30 @@ export function AuthProvider({ children }) {
   );
   const [loading, setLoading] = useState(supabaseConfigured);
 
+  // Cargar role del usuario cuando hay sesión
+  async function loadUserWithRole(sessionUser) {
+    const baseUser = mapUser(sessionUser);
+    if (!baseUser || !supabase) return baseUser;
+
+    const role = await fetchUserRole(baseUser.id);
+    return { ...baseUser, role };
+  }
+
   useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
-      setUser(mapUser(data.session?.user));
+      const userWithRole = await loadUserWithRole(data.session?.user);
+      setUser(userWithRole);
       setLoading(false);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(mapUser(session?.user));
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!active) return;
+      const userWithRole = await loadUserWithRole(session?.user);
+      setUser(userWithRole);
       setLoading(false);
     });
 
@@ -126,7 +173,8 @@ export function AuthProvider({ children }) {
           password,
         });
         if (error) return { ok: false, error: friendlyAuthError(error) };
-        setUser(mapUser(data.user));
+        const userWithRole = await loadUserWithRole(data.user);
+        setUser(userWithRole);
         return { ok: true };
       }
 
@@ -136,7 +184,7 @@ export function AuthProvider({ children }) {
       if (found.password !== hash(password)) {
         return { ok: false, error: "Contraseña incorrecta. Inténtalo de nuevo." };
       }
-      const session = { id: found.id, name: found.name, email: found.email };
+      const session = { id: found.id, name: found.name, email: found.email, role: 'user' };
       writeJSON(SESSION_KEY, session);
       setUser(session);
       return { ok: true };
@@ -155,7 +203,8 @@ export function AuthProvider({ children }) {
         if (error) return { ok: false, error: friendlyAuthError(error) };
         // Si el proyecto exige confirmar el correo, no hay sesión todavía.
         if (!data.session) return { ok: true, needsConfirm: true };
-        setUser(mapUser(data.user));
+        const userWithRole = await loadUserWithRole(data.user);
+        setUser(userWithRole);
         return { ok: true };
       }
 
@@ -170,7 +219,7 @@ export function AuthProvider({ children }) {
         password: hash(password),
       };
       writeJSON(USERS_KEY, [...users, account]);
-      const session = { id: account.id, name: account.name, email: account.email };
+      const session = { id: account.id, name: account.name, email: account.email, role: 'user' };
       writeJSON(SESSION_KEY, session);
       setUser(session);
       return { ok: true };
@@ -178,7 +227,9 @@ export function AuthProvider({ children }) {
 
     async function logout() {
       if (supabase) {
+        const currentUser = user;
         await supabase.auth.signOut();
+        if (currentUser) clearRoleCache(currentUser.id);
         setUser(null);
         return;
       }
@@ -197,6 +248,7 @@ export function AuthProvider({ children }) {
       register,
       logout,
       supabaseMode: supabaseConfigured,
+      isAdmin: user?.role === 'admin',
     };
   }, [user, loading]);
 

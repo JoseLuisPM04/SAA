@@ -81,3 +81,91 @@ create policy "contact_messages_insert_public"
 grant usage on schema public to anon;
 grant insert on table public.contact_messages to anon, authenticated;
 
+-- =====================================================================
+-- OMNISENSE · Tabla de usuarios con roles (admin/user)
+-- =====================================================================
+
+create table if not exists public.users (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text unique not null,
+  role text not null default 'user' check (role in ('admin', 'user')),
+  created_at timestamptz default now()
+);
+
+-- Trigger para crear perfil al registrarse
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer as $$
+begin
+  insert into public.users (id, email, role)
+  values (new.id, new.email, 'user');
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- RLS users
+alter table public.users enable row level security;
+
+drop policy if exists "Users can read own profile" on public.users;
+create policy "Users can read own profile"
+  on public.users for select
+  using (auth.uid() = id);
+
+grant usage on schema public to authenticated;
+grant select on table public.users to authenticated;
+
+-- =====================================================================
+-- OMNISENSE · Tabla de contactos para dashboard de administración
+-- (Extiende contact_messages con estado para gestión admin)
+-- =====================================================================
+
+create table if not exists public.contacts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  company text,
+  subject text,
+  message text not null,
+  date timestamptz not null default now(),
+  status text not null default 'nuevo' check (status in ('nuevo', 'leido', 'archivado')),
+  created_at timestamptz default now()
+);
+
+alter table public.contacts enable row level security;
+
+-- Público PUEDE insertar (formulario contacto)
+drop policy if exists "Public can insert contacts" on public.contacts;
+create policy "Public can insert contacts"
+  on public.contacts for insert
+  to anon, authenticated
+  with check (true);
+
+-- Solo admin PUEDE leer
+drop policy if exists "Admins can read contacts" on public.contacts;
+create policy "Admins can read contacts"
+  on public.contacts for select
+  using (
+    exists (
+      select 1 from public.users
+      where id = auth.uid() and role = 'admin'
+    )
+  );
+
+-- Solo admin PUEDE actualizar
+drop policy if exists "Admins can update contacts" on public.contacts;
+create policy "Admins can update contacts"
+  on public.contacts for update
+  using (
+    exists (
+      select 1 from public.users
+      where id = auth.uid() and role = 'admin'
+    )
+  );
+
+grant usage on schema public to anon, authenticated;
+grant insert on table public.contacts to anon, authenticated;
+grant select, update on table public.contacts to authenticated;
+
