@@ -19,6 +19,13 @@ const STATUS_CLASS = {
   archivado: "badge--archivado",
 };
 
+const SUBJECT_LABEL = {
+  demo: "Demo",
+  piloto: "Piloto",
+  integracion: "Integración",
+  otro: "Otro",
+};
+
 function formatDate(isoString) {
   try {
     return new Date(isoString).toLocaleString("es-ES", {
@@ -41,7 +48,15 @@ function StatusBadge({ status }) {
   );
 }
 
-function ContactRow({ contact, onUpdateStatus }) {
+function SubjectBadge({ subject }) {
+  return (
+    <span className="badge badge--ghost subject-badge">
+      {SUBJECT_LABEL[subject] || subject}
+    </span>
+  );
+}
+
+function ContactCard({ contact, onUpdateStatus, onView }) {
   const [updating, setUpdating] = useState(false);
 
   async function handleStatusChange(newStatus) {
@@ -57,37 +72,65 @@ function ContactRow({ contact, onUpdateStatus }) {
   }
 
   return (
-    <tr>
-      <td>{formatDate(contact.date)}</td>
-      <td>{contact.name}</td>
-      <td>{contact.email}</td>
-      <td>{contact.company || "—"}</td>
-      <td>{contact.subject}</td>
-      <td><StatusBadge status={contact.status} /></td>
-      <td>
-        <select
-          value={contact.status}
-          onChange={(e) => handleStatusChange(e.target.value)}
-          disabled={updating}
-          className="status-select"
-          aria-label={`Cambiar estado de ${contact.name}`}
-        >
-          <option value="nuevo">Nuevo</option>
-          <option value="leido">Leído</option>
-          <option value="archivado">Archivado</option>
-        </select>
-      </td>
-      <td>
+    <article className="contact-card" role="listitem">
+      <div className="contact-card__header">
+        <div className="contact-card__meta">
+          <h3 className="contact-card__name">{contact.name}</h3>
+          <span className="contact-card__email">{contact.email}</span>
+        </div>
+        <div className="contact-card__badges">
+          <StatusBadge status={contact.status} />
+          <SubjectBadge subject={contact.subject} />
+        </div>
+      </div>
+
+      <div className="contact-card__details">
+        {contact.company && (
+          <div className="contact-card__detail">
+            <span className="contact-card__label">Empresa</span>
+            <span className="contact-card__value">{contact.company}</span>
+          </div>
+        )}
+        <div className="contact-card__detail">
+          <span className="contact-card__label">Fecha</span>
+          <span className="contact-card__value">{formatDate(contact.date)}</span>
+        </div>
+      </div>
+
+      <div className="contact-card__message">
+        <span className="contact-card__label">Mensaje</span>
+        <p className="contact-card__text">{contact.message}</p>
+      </div>
+
+      <div className="contact-card__actions">
+        <div className="contact-card__status">
+          <label htmlFor={`status-${contact.id}`} className="visually-hidden">
+            Estado
+          </label>
+          <select
+            id={`status-${contact.id}`}
+            value={contact.status}
+            onChange={(e) => handleStatusChange(e.target.value)}
+            disabled={updating}
+            className="status-select"
+            aria-label={`Cambiar estado de ${contact.name}`}
+          >
+            <option value="nuevo">Nuevo</option>
+            <option value="leido">Leído</option>
+            <option value="archivado">Archivado</option>
+          </select>
+          {updating && <span className="status-updating" aria-live="polite">Guardando…</span>}
+        </div>
         <button
           type="button"
-          className="btn btn--sm btn--ghost"
-          onClick={() => setShowModal(contact)}
-          aria-label={`Ver mensaje de ${contact.name}`}
+          className="btn btn--sm btn--primary"
+          onClick={() => onView(contact)}
+          aria-label={`Ver detalle de ${contact.name}`}
         >
-          Ver
+          Ver detalle
         </button>
-      </td>
-    </tr>
+      </div>
+    </article>
   );
 }
 
@@ -134,7 +177,7 @@ function ContactModal({ contact, onClose }) {
             </div>
             <div>
               <dt>Asunto</dt>
-              <dd>{contact.subject}</dd>
+              <dd><SubjectBadge subject={contact.subject} /></dd>
             </div>
             <div>
               <dt>Fecha</dt>
@@ -306,39 +349,15 @@ export default function AdminDashboard() {
                 </p>
               </div>
             ) : (
-              <div className="table-wrapper">
-                <table className="contacts-table" role="grid">
-                  <thead>
-                    <tr>
-                      <th scope="col">Fecha</th>
-                      <th scope="col">Nombre</th>
-                      <th scope="col">Correo</th>
-                      <th scope="col">Empresa</th>
-                      <th scope="col">Asunto</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Acciones</th>
-                      <th scope="col">
-                        <button
-                          type="button"
-                          className="btn btn--sm btn--ghost"
-                          onClick={() => setSelectedContact(contacts[0])}
-                          aria-label="Ver primer mensaje"
-                        >
-                          Ver
-                        </button>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {contacts.map((contact) => (
-                      <ContactRow
-                        key={contact.id}
-                        contact={contact}
-                        onUpdateStatus={handleUpdateStatus}
-                      />
-                    ))}
-                  </tbody>
-                </table>
+              <div className="contacts-grid" role="list" aria-label="Lista de contactos">
+                {contacts.map((contact) => (
+                  <ContactCard
+                    key={contact.id}
+                    contact={contact}
+                    onUpdateStatus={handleUpdateStatus}
+                    onView={setSelectedContact}
+                  />
+                ))}
               </div>
             )}
           </div>
