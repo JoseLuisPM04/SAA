@@ -1,47 +1,65 @@
 [
   {
     "id": "1",
-    "nombre": "María González",
+    "name": "María González",
     "email": "maria.gonzalez@email.com",
-    "asunto": "Información sobre matrícula 2026-2027",
-    "mensaje": "Buenos días, me gustaría recibir información sobre el proceso de matrícula para el próximo curso escolar 2026-2027 para mi hijo que entrará en 1º de Primaria. ¿Cuáles son las fechas límite y la documentación necesaria?",
-    "fecha": "2026-11-15T09:30:00.000Z",
-    "estado": "nuevo"
+    "subject": "Información sobre matrícula 2026-2027",
+    "message": "Buenos días, me gustaría recibir información sobre el proceso de matrícula para el próximo curso escolar 2026-2027 para mi hijo que entrará en 1º de Primaria. ¿Cuáles son las fechas límite y la documentación necesaria?",
+    "date": "2026-11-15T09:30:00.000Z",
+    "status": "nuevo"
   },
   {
     "id": "2",
-    "nombre": "Carlos Ruiz",
+    "name": "Carlos Ruiz",
     "email": "carlos.ruiz.padre@email.com",
-    "asunto": "Reunión tutoría trimestral",
-    "mensaje": "Hola, soy el padre de Lucía Ruiz (3º de Primaria B). Quería solicitar una reunión de tutoría para este trimestre para hablar sobre su progreso académico y su adaptación al nuevo curso. ¿Qué disponibilidad tienen la próxima semana?",
-    "fecha": "2026-11-20T14:45:00.000Z",
-    "estado": "leido"
+    "subject": "Reunión tutoría trimestral",
+    "message": "Hola, soy el padre de Lucía Ruiz (3º de Primaria B). Quería solicitar una reunión de tutoría para este trimestre para hablar sobre su progreso académico y su adaptación al nuevo curso. ¿Qué disponibilidad tienen la próxima semana?",
+    "date": "2026-11-20T14:45:00.000Z",
+    "status": "leido"
   },
   {
     "id": "3",
-    "nombre": "Ana Martínez",
+    "name": "Ana Martínez",
     "email": "ana.martinez.alumna@email.com",
-    "asunto": "Propuesta actividad extraescolar robótica",
-    "mensaje": "Hola, soy alumna de 4º de ESO y quería proponer la creación de un club de robótica como actividad extraescolar. He visto que otros colegios lo tienen y creo que sería muy interesante para los estudiantes de tecnología. ¿A quién debo dirigir la propuesta formalmente?",
-    "fecha": "2026-11-22T16:20:00.000Z",
-    "estado": "nuevo"
+    "subject": "Propuesta actividad extraescolar robótica",
+    "message": "Hola, soy alumna de 4º de ESO y quería proponer la creación de un club de robótica como actividad extraescolar. He visto que otros colegios lo tienen y creo que sería muy interesante para los estudiantes de tecnología. ¿A quién debo dirigir la propuesta formalmente?",
+    "date": "2026-11-22T16:20:00.000Z",
+    "status": "nuevo"
   },
   {
     "id": "4",
-    "nombre": "Javier López",
+    "name": "Javier López",
     "email": "javier.lopez@empresa.com",
-    "asunto": "Colaboración empresa-colegio prácticas FP",
-    "mensaje": "Estimados, escribo desde TechSolutions S.L. Nos gustaría establecer un convenio de colaboración para que alumnos de Formación Profesional de Informática puedan realizar sus prácticas en nuestra empresa. ¿Cuál es el procedimiento y la persona de contacto?",
-    "fecha": "2026-11-25T11:10:00.000Z",
-    "estado": "archivado"
+    "subject": "Colaboración empresa-colegio prácticas FP",
+    "message": "Estimados, escribo desde TechSolutions S.L. Nos gustaría establecer un convenio de colaboración para que alumnos de Formación Profesional de Informática puedan realizar sus prácticas en nuestra empresa. ¿Cuál es el procedimiento y la persona de contacto?",
+    "date": "2026-11-25T11:10:00.000Z",
+    "status": "archivado"
   },
   {
     "id": "5",
-    "nombre": "Laura Fernández",
+    "name": "Laura Fernández",
     "email": "laura.fernandez.madre@email.com",
-    "asunto": "Consulta sobre menú comedor alergias",
-    "mensaje": "Buenas tardes, mi hija tiene alergia al gluten y a la lactosa. Quería saber cómo gestiona el comedor escolar las dietas especiales y si hay un protocolo específico para evitar contaminación cruzada. Necesito esta información antes de confirmar el servicio de comedor.",
-    "fecha": "2026-11-28T10:00:00.000Z",
-    "estado": "leido"
+    "subject": "Consulta sobre menú comedor alergias",
+    "message": "Buenas tardes, mi hija tiene alergia al gluten y a la lactosa. Quería saber cómo gestiona el comedor escolar las dietas especiales y si hay un protocolo específico para evitar contaminación cruzada. Necesito esta información antes de confirmar el servicio de comedor.",
+    "date": "2026-11-28T10:00:00.000Z",
+    "status": "leido"
+  },
+  {
+    "id": "6",
+    "name": "Pedro Sánchez",
+    "email": "pedro.sanchez@familia.org",
+    "subject": "Solicitud beca comedor",
+    "message": "Estimada dirección, quisiera informarme sobre los requisitos y plazos para solicitar la beca de comedor para el curso 2026-2027. Mi hijo cursa 2º de ESO y nuestra situación económica ha cambiado recientemente. ¿Dónde puedo encontrar el formulario y qué documentación se requiere?",
+    "date": "2026-12-01T08:15:00.000Z",
+    "status": "nuevo"
+  },
+  {
+    "id": "7",
+    "name": "Isabel Torres",
+    "email": "isabel.torres.profesora@colegio.edu",
+    "subject": "Incidencia material aula 203",
+    "message": "Buenos días, les informo de que el proyector del aula 203 no enciende desde esta mañana. He revisado conexiones y mando a distancia sin éxito. Necesito que lo revisen antes de mi clase de 10:00 para poder impartir la sesión programada. Gracias.",
+    "date": "2026-12-02T07:30:00.000Z",
+    "status": "leido"
   }
 ]

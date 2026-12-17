@@ -1,0 +1,10 @@
+{
+  "name": "colegio-san-ejemplo",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}

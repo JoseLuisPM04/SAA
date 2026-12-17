@@ -5,8 +5,8 @@
  * @module admin-dashboard
  */
 
-import { checkAdminRole, loginAdmin, logoutAdmin } from './auth.js';
-import { fetchContacts } from './api.js';
+import { checkAuth, signIn, signOut } from './auth.js';
+import { fetchContacts, updateContactStatus } from './api.js';
 
 // ========================================
 // Estado de la aplicación
@@ -14,7 +14,7 @@ import { fetchContacts } from './api.js';
 let currentContacts = [];
 let selectedContactId = null;
 
-  // ========================================
+// ========================================
 // Elementos del DOM
 // ========================================
 const elements = {
@@ -25,6 +25,7 @@ const elements = {
   
   // Login
   loginForm: document.getElementById('login-form'),
+  loginEmail: document.getElementById('admin-email'),
   loginPassword: document.getElementById('admin-password'),
   loginError: document.getElementById('login-error'),
   btnLogin: document.getElementById('btn-login'),
@@ -33,6 +34,9 @@ const elements = {
   
   // Logout
   btnLogout: document.getElementById('btn-logout'),
+  
+  // Navbar admin link
+  navAdmin: document.getElementById('nav-admin'),
   
   // Estados
   loadingState: document.getElementById('admin-loading'),
@@ -155,6 +159,16 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+/**
+ * Actualiza la visibilidad del enlace de admin en el navbar
+ * @param {boolean} isAdmin - Si el usuario actual es admin
+ */
+function updateNavVisibility(isAdmin) {
+  if (elements.navAdmin) {
+    elements.navAdmin.classList.toggle('d-none', !isAdmin);
+  }
+}
+
 // ========================================
 // Renderizado
 // ========================================
@@ -169,14 +183,14 @@ function renderContactRow(contact) {
   tr.tabIndex = 0;
   tr.dataset.contactId = contact.id;
   tr.setAttribute('role', 'button');
-  tr.setAttribute('aria-label', `Ver detalle de mensaje de ${contact.nombre}`);
+  tr.setAttribute('aria-label', `Ver detalle de mensaje de ${contact.name}`);
   
   // Remitente
   const tdRemitente = document.createElement('td');
   tdRemitente.setAttribute('data-label', 'Remitente');
   const remitenteDiv = document.createElement('div');
   remitenteDiv.className = 'fw-medium';
-  remitenteDiv.textContent = contact.nombre;
+  remitenteDiv.textContent = contact.name;
   const emailSmall = document.createElement('small');
   emailSmall.className = 'text-body-secondary d-block';
   emailSmall.textContent = contact.email;
@@ -186,19 +200,19 @@ function renderContactRow(contact) {
   // Asunto
   const tdAsunto = document.createElement('td');
   tdAsunto.setAttribute('data-label', 'Asunto');
-  tdAsunto.textContent = contact.asunto;
+  tdAsunto.textContent = contact.subject;
   
   // Fecha
   const tdFecha = document.createElement('td');
   tdFecha.setAttribute('data-label', 'Fecha');
-  tdFecha.textContent = formatDate(contact.fecha);
+  tdFecha.textContent = formatDate(contact.date);
   
   // Estado
   const tdEstado = document.createElement('td');
   tdEstado.setAttribute('data-label', 'Estado');
   const badge = document.createElement('span');
-  badge.className = getEstadoBadgeClass(contact.estado);
-  badge.textContent = getEstadoText(contact.estado);
+  badge.className = getEstadoBadgeClass(contact.status);
+  badge.textContent = getEstadoText(contact.status);
   tdEstado.appendChild(badge);
   
   // Acción
@@ -208,7 +222,7 @@ function renderContactRow(contact) {
   btnVer.type = 'button';
   btnVer.className = 'btn btn-sm btn-outline-primary btn-ver-detalle';
   btnVer.textContent = 'Ver detalle';
-  btnVer.setAttribute('aria-label', `Ver detalle del mensaje de ${contact.nombre}`);
+  btnVer.setAttribute('aria-label', `Ver detalle del mensaje de ${contact.name}`);
   btnVer.addEventListener('click', (e) => {
     e.stopPropagation();
     openContactDetail(contact);
@@ -267,7 +281,7 @@ function openContactDetail(contact) {
   contactModal.show();
   
   // Actualizar texto del botón según estado
-  updateMarkReadButton(contact.estado);
+  updateMarkReadButton(contact.status);
 }
 
 /**
@@ -282,11 +296,11 @@ function renderContactDetail(contact) {
   
   // Filas de datos
   const fields = [
-    { label: 'Remitente', value: contact.nombre },
+    { label: 'Remitente', value: contact.name },
     { label: 'Email', value: contact.email },
-    { label: 'Asunto', value: contact.asunto },
-    { label: 'Fecha', value: formatDate(contact.fecha) },
-    { label: 'Estado', value: getEstadoText(contact.estado) }
+    { label: 'Asunto', value: contact.subject },
+    { label: 'Fecha', value: formatDate(contact.date) },
+    { label: 'Estado', value: getEstadoText(contact.status) }
   ];
   
   fields.forEach(field => {
@@ -317,7 +331,7 @@ function renderContactDetail(contact) {
   
   const mensajeValue = document.createElement('div');
   mensajeValue.className = 'contact-detail__value contact-detail__mensaje';
-  mensajeValue.textContent = contact.mensaje;
+  mensajeValue.textContent = contact.message;
   
   mensajeRow.append(mensajeLabel, mensajeValue);
   container.appendChild(mensajeRow);
@@ -344,24 +358,24 @@ function updateMarkReadButton(estado) {
 }
 
 /**
- * Simula marcar un contacto como leído (actualiza localStorage)
+ * Marca un contacto como leído usando la API
  * @param {string} contactId - ID del contacto
  */
-function markContactAsRead(contactId) {
+async function markContactAsRead(contactId) {
   try {
-    const stored = localStorage.getItem('admin_contacts');
-    if (stored) {
-      const contacts = JSON.parse(stored);
-      const contact = contacts.find(c => c.id === contactId);
-      if (contact && contact.estado !== 'leido') {
-        contact.estado = 'leido';
-        localStorage.setItem('admin_contacts', JSON.stringify(contacts));
-        currentContacts = contacts;
-        renderContactsTable(contacts);
-      }
+    const updatedContact = await updateContactStatus(contactId, 'leido');
+    // Actualizar en currentContacts
+    const index = currentContacts.findIndex(c => c.id === contactId);
+    if (index !== -1) {
+      currentContacts[index] = updatedContact;
+      renderContactsTable(currentContacts);
     }
-  } catch (e) {
-    console.warn('No se pudo actualizar el estado en localStorage:', e);
+  } catch (error) {
+    console.warn('No se pudo actualizar el estado:', error);
+    if (error.status === 403) {
+      // Si perdimos permisos, forzar logout
+      handleLogout();
+    }
   }
 }
 
@@ -393,33 +407,49 @@ function showDashboardView() {
  */
 async function handleLogin(e) {
   e.preventDefault();
+  const email = elements.loginEmail?.value?.trim();
+  const password = elements.loginPassword?.value?.trim();
   
-  const password = elements.loginPassword.value.trim();
-  
-  if (!password) {
-    showLoginError('Por favor, introduce la contraseña');
+  if (!email || !password) {
+    showLoginError('Por favor, introduce correo y contraseña');
+    return;
+  }
+  if (!isValidEmail(email)) {
+    showLoginError('Formato de correo electrónico inválido');
+    elements.loginEmail.focus();
     return;
   }
   
-  // Estado de carga en botón
   setLoginLoading(true);
   hideLoginError();
   
-  // Pequeño delay para UX (simula petición real)
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const success = loginAdmin(password);
-  
-  setLoginLoading(false);
-  
-  if (success) {
-    elements.loginForm.reset();
-    showDashboardView();
-    loadContacts();
-  } else {
-    showLoginError('Contraseña incorrecta. Inténtalo de nuevo.');
-    elements.loginPassword.focus();
+  try {
+    const result = await signIn(email, password);
+    setLoginLoading(false);
+    
+    if (result.success) {
+      elements.loginForm.reset();
+      showDashboardView();
+      loadContacts();
+      // authchange event actualizará navbar
+    } else {
+      showLoginError(result.error || 'Credenciales incorrectas. Inténtalo de nuevo.');
+      elements.loginPassword.focus();
+    }
+  } catch (error) {
+    setLoginLoading(false);
+    showLoginError('Error de conexión. Inténtalo más tarde.');
   }
+}
+
+/**
+ * Valida formato de email
+ * @param {string} email
+ * @returns {boolean}
+ */
+function isValidEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
 }
 
 /**
@@ -430,6 +460,7 @@ function showLoginError(message) {
   elements.loginError.textContent = message;
   elements.loginError.classList.remove('d-none');
   elements.loginPassword.setAttribute('aria-invalid', 'true');
+  elements.loginEmail?.setAttribute('aria-invalid', 'true');
 }
 
 /**
@@ -439,6 +470,7 @@ function hideLoginError() {
   elements.loginError.classList.add('d-none');
   elements.loginError.textContent = '';
   elements.loginPassword.removeAttribute('aria-invalid');
+  elements.loginEmail?.removeAttribute('aria-invalid');
 }
 
 /**
@@ -454,13 +486,13 @@ function setLoginLoading(loading) {
 /**
  * Maneja el logout
  */
-function handleLogout() {
-  logoutAdmin();
+async function handleLogout() {
+  await signOut();
   currentContacts = [];
   selectedContactId = null;
   elements.contactsTbody.innerHTML = '';
   showLoginView();
-  elements.loginPassword.focus();
+  elements.loginEmail?.focus();
 }
 
 /**
@@ -545,7 +577,7 @@ function handleRetry() {
 /**
  * Inicializa el dashboard de administración
  */
-function initAdminDashboard() {
+async function initAdminDashboard() {
   // Verificar si estamos en la vista de admin (hash o query param)
   const isAdminRoute = window.location.hash === '#admin-dashboard' || 
                        window.location.search.includes('admin=dashboard');
@@ -559,8 +591,12 @@ function initAdminDashboard() {
   // Mostrar dashboard
   elements.dashboard.classList.remove('d-none');
   
-  // Verificar rol de admin
-  const isAdmin = checkAdminRole();
+  // checkAuth() ahora es async
+  const auth = await checkAuth();
+  const isAdmin = auth.authenticated && auth.role === 'admin';
+  
+  // Actualizar visibilidad del navbar
+  updateNavVisibility(isAdmin);
   
   if (isAdmin) {
     showDashboardView();
@@ -574,13 +610,13 @@ function initAdminDashboard() {
   elements.btnLogout.addEventListener('click', handleLogout);
   elements.btnRetry.addEventListener('click', handleRetry);
   elements.btnEmptyReload?.addEventListener('click', handleRetry);
-  elements.btnMarkRead.addEventListener('click', () => {
+  elements.btnMarkRead.addEventListener('click', async () => {
     if (selectedContactId) {
-      markContactAsRead(selectedContactId);
+      await markContactAsRead(selectedContactId);
       // Actualizar modal si sigue abierto
       const contact = currentContacts.find(c => c.id === selectedContactId);
       if (contact) {
-        updateMarkReadButton(contact.estado);
+        updateMarkReadButton(contact.status);
         renderContactDetail(contact);
       }
     }
@@ -589,6 +625,25 @@ function initAdminDashboard() {
   // Limpiar selectedContactId al cerrar modal
   elements.modal.addEventListener('hidden.bs.modal', () => {
     selectedContactId = null;
+  });
+  
+  // Escuchar cambios de autenticación para actualizar navbar sin recarga
+  window.addEventListener('authchange', (e) => {
+    const { authenticated, role } = e.detail || {};
+    const isAdmin = authenticated && role === 'admin';
+    updateNavVisibility(isAdmin);
+    
+    // Si estamos en la vista de admin y ya no somos admin, volver a login
+    if (!isAdmin && !elements.loginSection.classList.contains('d-none')) {
+      // Ya estamos en login, no hacer nada
+    } else if (!isAdmin && elements.contentSection.classList.contains('d-none') === false) {
+      // Estábamos en dashboard pero perdimos permisos
+      handleLogout();
+    } else if (isAdmin && elements.loginSection.classList.contains('d-none') === false) {
+      // Acabamos de hacer login como admin
+      showDashboardView();
+      loadContacts();
+    }
   });
   
   // Manejar hash change para navegación
@@ -605,4 +660,4 @@ function initAdminDashboard() {
 document.addEventListener('DOMContentLoaded', initAdminDashboard);
 
 // Exportar para pruebas si necesario
-export { initAdminDashboard, loadContacts, renderContactsTable, openContactDetail };
+export { initAdminDashboard, loadContacts, renderContactsTable, openContactDetail, updateNavVisibility };

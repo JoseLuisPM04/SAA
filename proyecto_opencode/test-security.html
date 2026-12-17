@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Security QA Tests</title>
+</head>
+<body>
+  <h1>Security QA Tests</h1>
+  <div id="results"></div>
+  <script type="module">
+    import { login, logout, checkAuth } from './scripts/auth.js';
+    import { fetchContacts, updateContactStatus, createContact } from './scripts/api.js';
+
+    const results = [];
+    function log(test, pass, details = '') {
+      results.push({ test, pass, details });
+      const div = document.createElement('div');
+      div.style.margin = '10px 0';
+      div.style.padding = '10px';
+      div.style.border = '1px solid ' + (pass ? 'green' : 'red');
+      div.style.background = pass ? '#e8f5e9' : '#ffebee';
+      div.innerHTML = `<strong>${pass ? '✅ PASS' : '❌ FAIL'}</strong>: ${test}<br><small>${details}</small>`;
+      document.getElementById('results').appendChild(div);
+    }
+
+    async function runTests() {
+      // Clear localStorage first
+      localStorage.clear();
+
+      // Test 1: checkAuth without session
+      log('checkAuth sin sesión', 
+        JSON.stringify(checkAuth()) === '{"authenticated":false,"role":null,"userId":null}',
+        JSON.stringify(checkAuth()));
+
+      // Test 2: Login as admin
+      const adminLogin = await login('admin@colegiosanejemplo.edu', 'admin123');
+      const authAfterAdminLogin = checkAuth();
+      log('Login admin exitoso', adminLogin === true && authAfterAdminLogin.role === 'admin',
+        `login=${adminLogin}, auth=${JSON.stringify(authAfterAdminLogin)}`);
+
+      // Test 3: fetchContacts as admin
+      try {
+        const contacts = await fetchContacts();
+        log('fetchContacts como admin', Array.isArray(contacts) && contacts.length > 0,
+          `count=${contacts.length}`);
+      } catch (e) {
+        log('fetchContacts como admin', false, `Error: ${e.message}, status=${e.status}`);
+      }
+
+      // Test 4: Logout
+      logout();
+      log('Logout admin', 
+        JSON.stringify(checkAuth()) === '{"authenticated":false,"role":null,"userId":null}',
+        JSON.stringify(checkAuth()));
+
+      // Test 5: Login as user
+      const userLogin = await login('user@ejemplo.com', 'user123');
+      const authAfterUserLogin = checkAuth();
+      log('Login user exitoso', userLogin === true && authAfterUserLogin.role === 'user',
+        `login=${userLogin}, auth=${JSON.stringify(authAfterUserLogin)}`);
+
+      // Test 6: fetchContacts as user (should fail with 403)
+      try {
+        const contacts = await fetchContacts();
+        log('fetchContacts como user (debe fallar 403)', false, `Debería haber fallado pero retornó ${contacts.length} contactos`);
+      } catch (e) {
+        log('fetchContacts como user (debe fallar 403)', e.status === 403,
+          `status=${e.status}, message=${e.message}`);
+      }
+
+      // Test 7: updateContactStatus as user (should fail with 403)
+      try {
+        await updateContactStatus('1', 'leido');
+        log('updateContactStatus como user (debe fallar 403)', false, 'Debería haber fallado');
+      } catch (e) {
+        log('updateContactStatus como user (debe fallar 403)', e.status === 403,
+          `status=${e.status}, message=${e.message}`);
+      }
+
+      // Test 8: Logout user
+      logout();
+      log('Logout user', 
+        JSON.stringify(checkAuth()) === '{"authenticated":false,"role":null,"userId":null}',
+        JSON.stringify(checkAuth()));
+
+      // Test 9: fetchContacts sin sesión (should fail with 403)
+      try {
+        const contacts = await fetchContacts();
+        log('fetchContacts sin sesión (debe fallar 403)', false, `Debería haber fallado pero retornó ${contacts.length} contactos`);
+      } catch (e) {
+        log('fetchContacts sin sesión (debe fallar 403)', e.status === 403,
+          `status=${e.status}, message=${e.message}`);
+      }
+
+      // Test 10: createContact (public, no auth required)
+      try {
+        const newContact = await createContact({
+          name: 'Test User',
+          email: 'test@test.com',
+          subject: 'Test Subject',
+          message: 'Test message content'
+        });
+        log('createContact público (sin auth)', newContact.id && newContact.status === 'nuevo',
+          `id=${newContact.id}, status=${newContact.status}`);
+      } catch (e) {
+        log('createContact público (sin auth)', false, `Error: ${e.message}, status=${e.status}`);
+      }
+
+      // Test 11: createContact with XSS payload
+      try {
+        const xssContact = await createContact({
+          name: '<script>alert("xss")</script>',
+          email: 'xss@test.com',
+          subject: '<img src=x onerror=alert(1)>',
+          message: '<svg onload=alert(1)>'
+        });
+        log('createContact con payload XSS', xssContact.name === '<script>alert("xss")</script>',
+          `name stored as: ${xssContact.name}`);
+      } catch (e) {
+        log('createContact con payload XSS', false, `Error: ${e.message}`);
+      }
+
+      // Test 12: Login with wrong password
+      localStorage.clear();
+      const wrongLogin = await login('admin@colegiosanejemplo.edu', 'wrongpassword');
+      log('Login con contraseña incorrecta', wrongLogin === false,
+        `login=${wrongLogin}`);
+
+      // Test 13: Login with non-existent email
+      const nonexistLogin = await login('nonexist@test.com', 'anypassword');
+      log('Login con email inexistente', nonexistLogin === false,
+        `login=${nonexistLogin}`);
+
+      // Test 14: createContact validation - missing name
+      try {
+        await createContact({ email: 'test@test.com', subject: 'Test', message: 'Test' });
+        log('createContact sin nombre (debe fallar 400)', false, 'Debería haber fallado');
+      } catch (e) {
+        log('createContact sin nombre (debe fallar 400)', e.status === 400,
+          `status=${e.status}, message=${e.message}`);
+      }
+
+      // Test 15: createContact validation - invalid email
+      try {
+        await createContact({ name: 'Test', email: 'invalid-email', subject: 'Test', message: 'Test' });
+        log('createContact email inválido (debe fallar 400)', false, 'Debería haber fallado');
+      } catch (e) {
+        log('createContact email inválido (debe fallar 400)', e.status === 400,
+          `status=${e.status}, message=${e.message}`);
+      }
+
+      // Summary
+      const passed = results.filter(r => r.pass).length;
+      const failed = results.filter(r => !r.pass).length;
+      const summary = document.createElement('div');
+      summary.style.marginTop = '20px';
+      summary.style.padding = '15px';
+      summary.style.background = failed === 0 ? '#e8f5e9' : '#ffebee';
+      summary.style.border = '2px solid ' + (failed === 0 ? 'green' : 'red');
+      summary.innerHTML = `<h2>Resumen: ${passed} PASS, ${failed} FAIL</h2>`;
+      document.getElementById('results').appendChild(summary);
+
+      // Store results for report
+      window.__TEST_RESULTS__ = results;
+    }
+
+    runTests();
+  </script>
+</body>
+</html>

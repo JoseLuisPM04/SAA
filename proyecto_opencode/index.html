@@ -23,6 +23,7 @@
           <li class="nav-item"><a class="nav-link" href="#equipo">Equipo</a></li>
           <li class="nav-item"><a class="nav-link" href="#programas">Programas</a></li>
           <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+          <li id="nav-admin" class="nav-item d-none"><a class="nav-link" href="#admin-dashboard"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Panel de Administración</a></li>
         </ul>
       </div>
     </div>
@@ -161,31 +162,76 @@
     <section id="contacto" class="py-5 bg-body-tertiary">
       <div class="container py-4">
         <div class="text-center mb-5">
-          <h2 class="fw-bold text-primary">Contacto y ubicación</h2>
-          <p class="lead text-body-secondary mx-auto" style="max-width: 720px;">¿Quieres más información o concertar una visita? Estamos encantados de atenderte.</p>
+          <h2 class="fw-bold text-primary">Contacto</h2>
+          <p class="lead text-body-secondary mx-auto" style="max-width: 720px;">¿Quieres más información o concertar una visita? Rellena el formulario y nos pondremos en contacto contigo a la mayor brevedad.</p>
         </div>
-        <div class="row g-4">
-          <div class="col-lg-6">
-            <div class="card h-100 border-0 shadow-sm">
-              <div class="card-body p-4">
-                <h3 class="h5 card-title text-primary mb-3">Datos de contacto</h3>
-                <ul class="list-group list-group-flush mb-3">
-                  <li class="list-group-item bg-transparent px-0"><strong>Dirección:</strong> Calle Ejemplo 123, Ciudad Ejemplo</li>
-                  <li class="list-group-item bg-transparent px-0"><strong>Teléfono:</strong> <a href="tel:+34900000000">+34 900 000 000</a></li>
-                  <li class="list-group-item bg-transparent px-0"><strong>Correo:</strong> <a href="mailto:info@colegiosanejemplo.edu">info@colegiosanejemplo.edu</a></li>
-                  <li class="list-group-item bg-transparent px-0"><strong>Horario:</strong> Lunes a viernes, 8:00–17:00</li>
-                </ul>
-                <a href="mailto:info@colegiosanejemplo.edu" class="btn btn-primary">Escribir un correo</a>
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-4 p-md-5">
+                <form id="public-contact-form" novalidate aria-label="Formulario de contacto público">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="contact-name" class="form-label">Nombre <span class="text-danger" aria-hidden="true">*</span></label>
+                      <input type="text" class="form-control" id="contact-name" name="name" placeholder="Tu nombre" required autocomplete="name" maxlength="100" aria-describedby="name-help">
+                      <div id="name-help" class="form-text">Tu nombre completo</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="contact-email" class="form-label">Correo electrónico <span class="text-danger" aria-hidden="true">*</span></label>
+                      <input type="email" class="form-control" id="contact-email" name="email" placeholder="tu@email.com" required autocomplete="email" maxlength="254" aria-describedby="email-help">
+                      <div id="email-help" class="form-text">Te responderemos a esta dirección</div>
+                    </div>
+                    <div class="col-12">
+                      <label for="contact-subject" class="form-label">Asunto <span class="text-danger" aria-hidden="true">*</span></label>
+                      <input type="text" class="form-control" id="contact-subject" name="subject" placeholder="Asunto de tu mensaje" required autocomplete="off" maxlength="200" aria-describedby="subject-help">
+                      <div id="subject-help" class="form-text">Breve descripción del motivo de tu contacto</div>
+                    </div>
+                    <div class="col-12">
+                      <label for="contact-message" class="form-label">Mensaje <span class="text-danger" aria-hidden="true">*</span></label>
+                      <textarea class="form-control" id="contact-message" name="message" rows="5" placeholder="Escribe tu mensaje aquí..." required maxlength="5000" aria-describedby="message-help"></textarea>
+                      <div id="message-help" class="form-text">Máximo 5000 caracteres</div>
+                    </div>
+                    <div class="col-12">
+                      <button type="submit" class="btn btn-primary btn-lg w-100" aria-busy="false">
+                        <span class="btn-text"><i class="bi bi-send me-2" aria-hidden="true"></i>Enviar mensaje</span>
+                        <span class="btn-loading d-none" aria-hidden="true">
+                          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Enviando...
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
               </div>
             </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="card h-100 border-0 shadow-sm">
-              <div class="card-body p-4">
-                <h3 class="h5 card-title text-primary mb-3">Ubicación</h3>
-                <p class="text-body-secondary mb-2">Nos encontrarás en:</p>
-                <p class="fs-5 mb-3"><strong>Colegio San Ejemplo</strong><br>Calle Ejemplo 123<br>Ciudad Ejemplo</p>
-                <p class="text-body-secondary mb-0">Visítanos en nuestro horario de atención o contacta con nosotros para programar una cita.</p>
+            
+            <!-- Información de contacto adicional -->
+            <div class="row g-3 mt-4">
+              <div class="col-md-4">
+                <div class="card border-0 bg-body-tertiary h-100">
+                  <div class="card-body text-center p-3">
+                    <i class="bi bi-geo-alt fs-1 text-primary" aria-hidden="true"></i>
+                    <h4 class="card-title mt-2">Dirección</h4>
+                    <p class="card-text text-body-secondary small mb-0">Calle Ejemplo 123<br>Ciudad Ejemplo</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card border-0 bg-body-tertiary h-100">
+                  <div class="card-body text-center p-3">
+                    <i class="bi bi-telephone fs-1 text-primary" aria-hidden="true"></i>
+                    <h4 class="card-title mt-2">Teléfono</h4>
+                    <p class="card-text text-body-secondary small mb-0"><a href="tel:+34900000000" class="text-decoration-none">+34 900 000 000</a></p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card border-0 bg-body-tertiary h-100">
+                  <div class="card-body text-center p-3">
+                    <i class="bi bi-envelope fs-1 text-primary" aria-hidden="true"></i>
+                    <h4 class="card-title mt-2">Correo</h4>
+                    <p class="card-text text-body-secondary small mb-0"><a href="mailto:info@colegiosanejemplo.edu" class="text-decoration-none">info@colegiosanejemplo.edu</a></p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -221,27 +267,86 @@
         <div class="card-body p-4 p-md-5">
           <div class="text-center mb-4">
             <h2 id="admin-login-title" class="h4 fw-bold text-primary">Acceso de Administrador</h2>
-            <p class="text-body-secondary">Introduce la contraseña para acceder al panel</p>
+            <p class="text-body-secondary">Introduce tus credenciales para acceder al panel</p>
           </div>
-          <form id="login-form" novalidate>
-            <div class="mb-3">
-              <label for="admin-password" class="form-label visually-hidden">Contraseña de administrador</label>
-              <div class="input-group">
-                <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                <input type="password" class="form-control form-control-lg" id="admin-password" name="password" placeholder="Contraseña" autocomplete="current-password" required aria-describedby="password-help">
+
+          <!-- Login form (existente) -->
+          <div id="login-form-container">
+            <form id="login-form" novalidate>
+              <div class="mb-3">
+                <label for="admin-email" class="form-label">Correo electrónico <span class="text-danger" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text" aria-hidden="true"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                  <input type="email" class="form-control form-control-lg" id="admin-email" name="email" placeholder="admin@colegiosanejemplo.edu" autocomplete="email" required aria-describedby="email-help">
+                </div>
+                <div id="email-help" class="form-text">Tu correo de administrador</div>
               </div>
-              <div id="password-help" class="form-text">Contraseña: <code>colegio2026</code></div>
-            </div>
-            <div id="login-error" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
-            <div class="d-grid">
-              <button type="submit" class="btn btn-primary btn-lg" id="btn-login">
-                <span class="btn-text">Acceder</span>
-                <span class="btn-loading d-none" aria-hidden="true">
-                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Accediendo...
-                </span>
-              </button>
-            </div>
-          </form>
+              <div class="mb-3">
+                <label for="admin-password" class="form-label">Contraseña <span class="text-danger" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                  <input type="password" class="form-control form-control-lg" id="admin-password" name="password" placeholder="Contraseña" autocomplete="current-password" required aria-describedby="password-help">
+                </div>
+                <div id="password-help" class="form-text">Contraseña de administrador</div>
+              </div>
+              <div id="login-error" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg" id="btn-login">
+                  <span class="btn-text">Acceder</span>
+                  <span class="btn-loading d-none" aria-hidden="true">
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Accediendo...
+                  </span>
+                </button>
+              </div>
+            </form>
+            <p class="text-center mt-3 mb-0 small">
+              ¿No tienes cuenta? <a href="#" id="show-signup" class="link-offset-2">Regístrate</a>
+            </p>
+          </div>
+
+          <!-- Signup form (NUEVO, oculto por defecto) -->
+          <div id="signup-form-container" class="d-none">
+            <form id="signup-form" novalidate>
+              <div class="text-center mb-4">
+                <h2 class="h5 fw-bold text-primary">Crear cuenta</h2>
+                <p class="text-body-secondary">Regístrate para acceder (role: user por defecto)</p>
+              </div>
+              <div class="mb-3">
+                <label for="signup-email" class="form-label">Correo electrónico <span class="text-danger" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                  <input type="email" class="form-control form-control-lg" id="signup-email" name="email" placeholder="tu@email.com" autocomplete="email" required aria-describedby="signup-email-help">
+                </div>
+                <div id="signup-email-help" class="form-text">Te enviaremos confirmación si la tienes activada</div>
+              </div>
+              <div class="mb-3">
+                <label for="signup-password" class="form-label">Contraseña <span class="text-danger" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                  <input type="password" class="form-control form-control-lg" id="signup-password" name="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6" aria-describedby="signup-password-help">
+                </div>
+                <div id="signup-password-help" class="form-text">Mínimo 6 caracteres</div>
+              </div>
+              <div class="mb-3">
+                <label for="signup-confirm" class="form-label">Confirmar contraseña <span class="text-danger" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+                  <input type="password" class="form-control form-control-lg" id="signup-confirm" name="confirm" placeholder="Repite la contraseña" autocomplete="new-password" required aria-describedby="signup-confirm-help">
+                </div>
+                <div id="signup-confirm-help" class="form-text">Debe coincidir con la contraseña</div>
+              </div>
+              <div id="signup-error" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg" id="btn-signup">
+                  <span class="btn-text"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Registrarse</span>
+                  <span class="btn-loading d-none" aria-hidden="true"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Registrando...</span>
+                </button>
+              </div>
+              <p class="text-center mt-3 mb-0 small">
+                ¿Ya tienes cuenta? <a href="#" id="show-login" class="link-offset-2">Inicia sesión</a>
+              </p>
+            </form>
+          </div>
         </div>
       </div>
 
@@ -325,7 +430,34 @@
     </div>
   </section>
 
+  <!-- Supabase Config (inline, antes de scripts type=module) -->
+  <script>
+    window.__SUPABASE_CONFIG__ = {
+      url: 'https://TU_PROJECT.supabase.co',
+      anonKey: 'TU_ANON_KEY_AQUI'
+    };
+  </script>
+
+  <!-- Toast container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080" aria-live="polite" aria-atomic="true">
+    <div id="toast-success" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body" id="toast-success-body"></div>
+    </div>
+    <div id="toast-error" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body" id="toast-error-body"></div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="scripts/contact-form.js"></script>
   <script type="module" src="scripts/admin-dashboard.js"></script>
 </body>
 </html>

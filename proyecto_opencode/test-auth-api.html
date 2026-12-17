@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Auth & API</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .test-section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .test-section h3 { margin-top: 0; }
+    button { margin-right: 0.5rem; margin-bottom: 0.5rem; padding: 0.5rem 1rem; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    pre { background: #f5f5f5; padding: 1rem; border-radius: 4px; overflow-x: auto; max-height: 300px; }
+    .success { color: green; }
+    .error { color: red; }
+    .info { color: blue; }
+    input { padding: 0.5rem; margin-right: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Test Auth & API</h1>
+  
+  <div class="test-section">
+    <h3>Estado de Autenticación</h3>
+    <button id="btn-check-auth">Verificar checkAuth()</button>
+    <button id="btn-clear-auth">Limpiar localStorage</button>
+    <pre id="auth-output"></pre>
+  </div>
+
+  <div class="test-section">
+    <h3>Login</h3>
+    <input type="email" id="login-email" placeholder="Email" value="admin@colegiosanejemplo.edu">
+    <input type="password" id="login-password" placeholder="Password" value="admin123">
+    <button id="btn-login">Login</button>
+    <button id="btn-logout">Logout</button>
+    <pre id="login-output"></pre>
+  </div>
+
+  <div class="test-section">
+    <h3>API - fetchContacts (requiere admin)</h3>
+    <button id="btn-fetch-contacts">fetchContacts()</button>
+    <pre id="fetch-output"></pre>
+  </div>
+
+  <div class="test-section">
+    <h3>API - createContact (público, sin auth)</h3>
+    <input type="text" id="contact-name" placeholder="Nombre" value="Test User">
+    <input type="email" id="contact-email" placeholder="Email" value="test@ejemplo.com">
+    <input type="text" id="contact-subject" placeholder="Asunto" value="Test Subject">
+    <textarea id="contact-message" placeholder="Mensaje" rows="3">Test message content</textarea><br>
+    <button id="btn-create-contact">createContact()</button>
+    <pre id="create-output"></pre>
+  </div>
+
+  <div class="test-section">
+    <h3>API - updateContactStatus (requiere admin)</h3>
+    <input type="text" id="update-id" placeholder="Contact ID" value="1">
+    <select id="update-status">
+      <option value="nuevo">Nuevo</option>
+      <option value="leido">Leído</option>
+      <option value="archivado">Archivado</option>
+    </select>
+    <button id="btn-update-status">updateContactStatus()</button>
+    <pre id="update-output"></pre>
+  </div>
+
+  <script type="module">
+    import { login, logout, checkAuth } from './scripts/auth.js';
+    import { fetchContacts, createContact, updateContactStatus } from './scripts/api.js';
+
+    const output = (id, msg, isError = false) => {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = isError ? 'error' : 'success';
+    };
+
+    const outputObj = (id, obj, isError = false) => {
+      const el = document.getElementById(id);
+      el.textContent = JSON.stringify(obj, null, 2);
+      el.className = isError ? 'error' : 'success';
+    };
+
+    // Check Auth
+    document.getElementById('btn-check-auth').addEventListener('click', () => {
+      const auth = checkAuth();
+      outputObj('auth-output', auth);
+    });
+
+    document.getElementById('btn-clear-auth').addEventListener('click', () => {
+      localStorage.clear();
+      output('auth-output', 'localStorage limpiado');
+    });
+
+    // Login
+    document.getElementById('btn-login').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        const result = await login(email, password);
+        output('login-output', `Login: ${result ? 'ÉXITO' : 'FALLÓ'}`);
+        const auth = checkAuth();
+        outputObj('auth-output', auth);
+      } catch (e) {
+        output('login-output', `Error: ${e.message}`, true);
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      logout();
+      output('login-output', 'Logout ejecutado');
+      const auth = checkAuth();
+      outputObj('auth-output', auth);
+    });
+
+    // Fetch Contacts
+    document.getElementById('btn-fetch-contacts').addEventListener('click', async () => {
+      try {
+        const contacts = await fetchContacts();
+        outputObj('fetch-output', contacts);
+      } catch (e) {
+        outputObj('fetch-output', { error: e.message, status: e.status }, true);
+      }
+    });
+
+    // Create Contact
+    document.getElementById('btn-create-contact').addEventListener('click', async () => {
+      const contactData = {
+        name: document.getElementById('contact-name').value,
+        email: document.getElementById('contact-email').value,
+        subject: document.getElementById('contact-subject').value,
+        message: document.getElementById('contact-message').value
+      };
+      try {
+        const contact = await createContact(contactData);
+        outputObj('create-output', contact);
+      } catch (e) {
+        outputObj('create-output', { error: e.message, status: e.status }, true);
+      }
+    });
+
+    // Update Contact Status
+    document.getElementById('btn-update-status').addEventListener('click', async () => {
+      const id = document.getElementById('update-id').value;
+      const status = document.getElementById('update-status').value;
+      try {
+        const contact = await updateContactStatus(id, status);
+        outputObj('update-output', contact);
+      } catch (e) {
+        outputObj('update-output', { error: e.message, status: e.status }, true);
+      }
+    });
+
+    // Listen for authchange event
+    window.addEventListener('authchange', (e) => {
+      console.log('authchange event:', e.detail);
+      outputObj('auth-output', e.detail);
+    });
+
+    // Initial check
+    const auth = checkAuth();
+    outputObj('auth-output', auth);
+  </script>
+</body>
+</html>
